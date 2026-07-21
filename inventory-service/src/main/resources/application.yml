@@ -1,0 +1,47 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: inventory-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventory_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Pessimistic locks hold DB row locks for the transaction duration,
+      # so keep the pool sized to your expected concurrent-reservation load.
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        # Fail fast instead of hanging forever if a pessimistic lock can't be acquired
+        javax.persistence.lock.timeout: 5000
+    show-sql: false
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: inventory-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.example.inventory.event.RefundApprovedEvent
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    com.example.inventory: debug
+
+# Max multipart upload size for the CSV seeder endpoint
+spring.servlet.multipart:
+  max-file-size: 20MB
+  max-request-size: 20MB

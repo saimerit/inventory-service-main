@@ -1,0 +1,4 @@
+username,email,role
+jdoe,jdoe@example.com,USER
+asmith,asmith@example.com,ADMIN
+mwong,mwong@example.com,USER
